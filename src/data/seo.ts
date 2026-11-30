@@ -3,41 +3,9 @@
 // Visitors don't see this; the page text only says the business is in Maryland and
 // works across the Mid-Atlantic and remotely nationwide.
 
-export const SITE_URL = 'https://hivecrestsystems.com';
+import { SERVICES } from './services';
 
-/** The six services, in the site's order. The homepage cards use the same titles. */
-export const SERVICES = [
-  {
-    title: 'Websites & web apps',
-    text: 'Fast, accessible websites and web applications that are easy to find and easy to update.',
-    tags: 'Redesigns · Accessibility · SEO',
-  },
-  {
-    title: 'E-commerce & Shopify',
-    text: 'Shopify stores, theme customization and custom Shopify apps that make selling simpler.',
-    tags: 'Store builds · Custom apps · Integrations',
-  },
-  {
-    title: 'Mobile & custom software',
-    text: 'iOS and Android apps from one codebase, plus internal tools and dashboards for your team.',
-    tags: 'React Native · Internal tools · APIs',
-  },
-  {
-    title: 'AI & automation',
-    text: 'Assistants and automated workflows that answer questions, book appointments and follow up for you.',
-    tags: 'Chat assistants · Workflows · Integrations',
-  },
-  {
-    title: 'Cloud & IT consulting',
-    text: 'Cloud setup, migrations and practical technical guidance for growing teams.',
-    tags: 'AWS · Azure · Microsoft 365 · Google Workspace',
-  },
-  {
-    title: 'Care & support plans',
-    text: 'Hosting, updates, monitoring and fixes on a predictable monthly plan.',
-    tags: 'Hosting · Monitoring · Maintenance',
-  },
-] as const;
+export const SITE_URL = 'https://hivecrestsystems.com';
 
 /** Major cities from Virginia Beach to New York, and the states around them. */
 const CITIES: [city: string, region: string][] = [
