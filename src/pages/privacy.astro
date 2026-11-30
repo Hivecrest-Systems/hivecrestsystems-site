@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PageIntro from '../components/PageIntro.astro';
+import FooterBar from '../components/FooterBar.astro';
+import { LAUNCH_DATE } from '../data/legal';
+
+// The policy takes effect on launch day. "Last updated" is the date of its latest change,
+// so it matches the effective date until the policy is changed after launch.
+const effectiveDate = LAUNCH_DATE;
+const lastUpdated = effectiveDate;
+---
+<BaseLayout
+  title="Privacy policy | Hivecrest Systems"
+  description="How Hivecrest Systems collects, uses and protects information submitted through hivecrestsystems.com."
+  path="/privacy"
+>
+<PageHeader />
+
+<main>
+<PageIntro eyebrow="LEGAL" title="Privacy policy" meta={`Effective date: ${effectiveDate} · Last updated: ${lastUpdated}`} />
+<div class="container legal">
+
+<nav aria-label="On this page" class="toc">
+<p class="toc__label">ON THIS PAGE</p>
+<ol class="toc__list">
+<li><a href="#p-collect">Information we collect</a></li>
+<li><a href="#p-use">How we use it</a></li>
+<li><a href="#p-share">How we share it</a></li>
+<li><a href="#p-cookies">Cookies and third parties</a></li>
+<li><a href="#p-dnt">Do Not Track</a></li>
+<li><a href="#p-keep">How long we keep it</a></li>
+<li><a href="#p-protect">How we protect it</a></li>
+<li><a href="#p-rights">Your choices and rights</a></li>
+<li><a href="#p-children">Children</a></li>
+<li><a href="#p-changes">Changes to this policy</a></li>
+<li><a href="#p-contact">Contact us</a></li>
+</ol>
+</nav>
+
+<article class="legal__body">
+
+<p class="legal__intro">Hivecrest Systems LLC ("Hivecrest," "we," "us") operates hivecrestsystems.com. This policy explains what information we collect through the site, how we use it, and the choices you have.</p>
+
+<section id="p-collect" class="legal__section">
+<h2>1. Information we collect</h2>
+<p><strong>Information you give us.</strong> When you request our portfolio, book a call or email us, we collect what you share: your name, email address, company name, the type of project you're planning, and anything you include in your message.</p>
+<p><strong>Information collected automatically.</strong> Like most websites, our hosting provider records basic technical information when you visit, such as your IP address, browser type, the pages you view and the time of your visit. We use it to keep the site running and secure.</p>
+<p><strong>Website statistics.</strong> We use Cloudflare Web Analytics to see how the site is used, such as which pages are visited, which countries visits come from and how quickly pages load. Cloudflare says it doesn't use cookies or browser storage to collect these statistics, and doesn't use them to track people across websites.</p>
+<p>Please don't send sensitive information, such as Social Security numbers, financial account details or health information, through our forms or email.</p>
+</section>
+
+<section id="p-use" class="legal__section">
+<h2>2. How we use it</h2>
+<ul>
+<li>To reply to your inquiry and send the examples you asked for</li>
+<li>To schedule and prepare for calls with you</li>
+<li>To provide our services if you become a client</li>
+<li>To keep the website working and secure</li>
+<li>To see how the website is used and improve it</li>
+<li>To meet our legal, tax and accounting obligations</li>
+</ul>
+<p>We won't use your information for an unrelated purpose without asking you first.</p>
+</section>
+
+<section id="p-share" class="legal__section">
+<h2>3. How we share it</h2>
+<p>We do not sell or rent personal information, and we do not share it for targeted advertising. We share it only with service providers that help us run the business, and only as much as they need to do that work:</p>
+<ul>
+<li>Website hosting: Cloudflare</li>
+<li>Website statistics: Cloudflare (Web Analytics)</li>
+<li>Form handling: Cloudflare (Workers and Email Routing, which deliver your request to us, and Turnstile, which checks that a form is being filled in by a person rather than a bot)</li>
+<li>Email: Google (Gmail)</li>
+<li>Call scheduling and video calls: Cal.com. You book on Cal.com's website, where its own <a href="https://cal.com/privacy">privacy policy</a> also applies.</li>
+</ul>
+<p>We may also disclose information when the law requires it, to protect our rights or the safety of others, or as part of a merger or sale of the business.</p>
+</section>
+
+<section id="p-cookies" class="legal__section">
+<h2>4. Cookies and third parties</h2>
+<p>We don't use advertising cookies or cross-site tracking.</p>
+<p>Apart from the service providers listed above, we do not allow third parties to collect personal information about your online activities over time and across different websites through our site.</p>
+</section>
+
+<section id="p-dnt" class="legal__section">
+<h2>5. Do Not Track</h2>
+<p>Some browsers can send a "Do Not Track" signal. Because we don't track visitors across websites, our site works the same way whether or not that signal is turned on.</p>
+</section>
+
+<section id="p-keep" class="legal__section">
+<h2>6. How long we keep it</h2>
+<p>We keep inquiry information for as long as we need it to respond and follow up, and no longer than 24 months after our last contact with you. If you become a client, we keep project records for as long as the work requires and as long as the law requires for tax and accounting purposes.</p>
+</section>
+
+<section id="p-protect" class="legal__section">
+<h2>7. How we protect it</h2>
+<p>We use reasonable safeguards to protect your information, including encrypted connections (HTTPS), two-factor authentication on our business accounts, and access limited to the people who need it. No system is completely secure, but we work to keep your information safe.</p>
+</section>
+
+<section id="p-rights" class="legal__section">
+<h2>8. Your choices and rights</h2>
+<p>You can contact us at any time to:</p>
+<ul>
+<li>Find out what personal information we hold about you</li>
+<li>Correct information that is wrong</li>
+<li>Ask us to delete your information</li>
+<li>Stop receiving follow-up emails from us</li>
+</ul>
+<p>We'll respond within 45 days. Depending on where you live, your state's privacy law may give you additional rights, and we'll honor them where they apply.</p>
+</section>
+
+<section id="p-children" class="legal__section">
+<h2>9. Children</h2>
+<p>Our site is meant for businesses and organizations and is not directed to anyone under 18. We don't knowingly collect personal information from children. If you believe a child has sent us information, contact us and we'll delete it.</p>
+</section>
+
+<section id="p-changes" class="legal__section">
+<h2>10. Changes to this policy</h2>
+<p>When we update this policy, we'll post the new version on this page and change the "Last updated" date at the top. If a change materially affects information we already hold about you, we'll also let you know by email where we can.</p>
+</section>
+
+<section id="p-contact" class="legal__section legal__section--card">
+<h2>11. Contact us</h2>
+<p>For questions about this policy or to make a request about your information, contact:</p>
+<p class="legal__address"><a href="mailto:hello@hivecrestsystems.com?subject=Hivecrest%20Systems%20Privacy%20Inquiry">hello@hivecrestsystems.com</a></p>
+</section>
+
+</article>
+</div>
+</main>
+
+<footer class="site-footer site-footer--compact">
+<FooterBar variant="compact" current="privacy" />
+</footer>
+</BaseLayout>

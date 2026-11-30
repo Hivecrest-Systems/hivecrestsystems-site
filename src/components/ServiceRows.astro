@@ -1,0 +1,122 @@
+---
+// The Plan / Build / Support rows: a big word, a one-line summary and a six-cell
+// honeycomb, beside the cards for that group's services. Each row fills its own cells of
+// the honeycomb. The styles are in site.css, and the script below lights the rows.
+import ServiceCell from './ServiceCell.astro';
+import { SERVICE_GROUPS, SERVICES } from '../data/services';
+
+// Where each service's cell sits in the honeycomb, in the order of SERVICES: Plan on top,
+// Build's four in the middle, Support at the bottom.
+const CELLS = [[0, 0], [-40, 69], [40, 69], [0, 138], [80, 138], [40, 207]];
+const HEXAGON = '50,6 88,28 88,72 50,94 12,72 12,28';
+
+const groups = SERVICE_GROUPS.map((group) => ({
+  ...group,
+  cells: SERVICES.map((service, i) => ({
+    icon: service.icon,
+    transform: `translate(${CELLS[i][0] - 50} ${CELLS[i][1] - 50})`,
+    // This row's own cells fill one after another: 1, 2, 3, 4. The others are 0.
+    step: group.services.indexOf(service) + 1,
+  })),
+}));
+---
+<svg class="service-cell-defs" width="0" height="0" aria-hidden="true"><clipPath id="service-cell-clip"><polygon points={HEXAGON}></polygon></clipPath></svg>
+<div class="service-rows">
+{groups.map((group) => (
+<div class="service-row" data-group={group.id}>
+<div class="container service-row__inner">
+<div class="service-row__lead">
+<div class="service-row__text">
+<h3 class="service-row__word">{group.word}</h3>
+<p class="service-row__summary">{group.summary}</p>
+</div>
+<svg class="service-comb" viewBox="-82 -48 204 304" aria-hidden="true">
+{group.cells.map((cell) => (
+<g transform={cell.transform} class:list={['service-comb__cell', cell.step > 0 && `service-comb__cell--own service-comb__cell--${cell.step}`]}>
+{cell.step > 0 ? <ServiceCell icon={cell.icon} /> : <polygon class="service-cell__edge" points={HEXAGON}></polygon>}
+</g>
+))}
+</svg>
+</div>
+<div class:list={['service-row__cards', group.services.length > 1 && 'service-row__cards--many']}>
+{group.services.map((service) => (
+<article class="service-card">
+<svg class="service-card__icon" viewBox="8 2 84 96" width="56" height="64" aria-hidden="true"><ServiceCell icon={service.icon} /></svg>
+<h4 class="item-title">{service.title}</h4>
+<p class="service-card__text">{service.text}</p>
+<p class="service-card__tags">{service.tags}</p>
+</article>
+))}
+</div>
+</div>
+</div>
+))}
+</div>
+
+<script>
+  // The rows respond to scrolling only, never to a mouse, tap or keyboard focus. The row
+  // nearest the middle of the screen lights up (.is-lit) once enough of it is in view.
+  // Below 1100px, and on any screen that can't hover, the lit row's card nearest the
+  // middle lights up too (.is-active). On wider screens with a mouse, cards use hover
+  // instead (see .service-card in site.css, which uses the same width).
+  // With reduced motion, scrolling changes nothing.
+  const list = document.querySelector<HTMLElement>('.service-rows');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (list) {
+    const rows = [...list.querySelectorAll<HTMLElement>('.service-row')].map((el) => ({
+      el,
+      cards: [...el.querySelectorAll<HTMLElement>('.service-card')],
+    }));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cardsFollowScroll = window.matchMedia('(max-width: 1099px), (hover: none)');
+
+    const update = () => {
+      // The part of the screen below the sticky header.
+      const top = header?.offsetHeight ?? 0;
+      const height = window.innerHeight - top;
+      const middle = top + height / 2;
+      const distance = (el: HTMLElement) => {
+        const box = el.getBoundingClientRect();
+        return Math.max(box.top - middle, middle - box.bottom, 0);
+      };
+
+      let litRow: (typeof rows)[number] | undefined;
+      let litCards: HTMLElement[] = [];
+      if (!reduceMotion.matches) {
+        // A row can light once its top is out of the bottom quarter of the screen, so its
+        // animation is seen. It goes out once only the top quarter of the screen is left.
+        const inView = rows.filter(({ el }) => {
+          const box = el.getBoundingClientRect();
+          return box.top < top + height * 0.75 && box.bottom > top + height * 0.25;
+        });
+        litRow = inView.sort((a, b) => distance(a.el) - distance(b.el))[0];
+        if (litRow && cardsFollowScroll.matches) {
+          // Cards side by side light together.
+          const nearest = [...litRow.cards].sort((a, b) => distance(a) - distance(b))[0];
+          const line = nearest.getBoundingClientRect().top;
+          litCards = litRow.cards.filter((card) => Math.abs(card.getBoundingClientRect().top - line) < 1);
+        }
+      }
+      for (const row of rows) {
+        row.el.classList.toggle('is-lit', row === litRow);
+        for (const card of row.cards) card.classList.toggle('is-active', litCards.includes(card));
+      }
+    };
+
+    // At most one update per frame, however often these fire.
+    let queued = false;
+    const queueUpdate = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    window.addEventListener('scroll', queueUpdate, { passive: true });
+    window.addEventListener('resize', queueUpdate);
+    reduceMotion.addEventListener('change', queueUpdate);
+    cardsFollowScroll.addEventListener('change', queueUpdate);
+    queueUpdate();
+  }
+</script>
