@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PAGES } from './pages';
+import { BOOKING_URL } from '../src/data/booking';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
@@ -266,7 +267,7 @@ test.describe('home page header', () => {
     await expect(toggle).toHaveAccessibleName('Close');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(services).toBeVisible();
-    await expect(page.locator('#main-nav a[href="#contact"]')).toBeVisible();
+    await expect(page.locator(`#main-nav a[href="${BOOKING_URL}"]`)).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -319,7 +320,7 @@ test.describe('home page header', () => {
     await page.goto('/');
     await expect(page.locator('#menu-toggle')).toBeHidden();
     await expect(page.locator('#main-nav a[href="#services"]')).toBeVisible();
-    await expect(page.locator('#main-nav a[href="#contact"]')).toBeVisible();
+    await expect(page.locator(`#main-nav a[href="${BOOKING_URL}"]`)).toBeVisible();
   });
 
   const scrollToServices = () =>
@@ -332,7 +333,7 @@ test.describe('home page header', () => {
     await expect(cta).toBeHidden();
     await page.evaluate(scrollToServices);
     await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute('href', '#contact');
+    await expect(cta).toHaveAttribute('href', BOOKING_URL);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(cta).toBeHidden();
   });
@@ -454,9 +455,7 @@ test.describe('inner pages', () => {
       await expect.poll(async () => (await header.boundingBox())!.y).toBe(0);
       const book = header.getByRole('link', { name: label });
       await expect(book).toBeVisible();
-      await book.click();
-      await expect(page).toHaveURL(/#contact$/);
-      await expect(page.locator('#contact')).toBeInViewport();
+      await expect(book).toHaveAttribute('href', BOOKING_URL);
     }
   });
 });
@@ -592,6 +591,43 @@ test.describe('hero honeycomb motion', () => {
       await page.waitForTimeout(1200);
       expect(near(await honey(), target), 'stays on the tapped cell').toBe(true);
     });
+  });
+});
+
+test.describe('booking a call', () => {
+  test('every booking button goes to the booking page', SMOKE, async ({ page }) => {
+    // Each page's booking buttons: the header, then the hero and the floating button on
+    // the homepage, then the contact block.
+    for (const [path, count] of [['/', 4], ['/guides', 2], ['/guides/small-business-website-cost', 2]] as const) {
+      await page.goto(path);
+      const links = page.locator('a').filter({ hasText: /^\s*Book a/ });
+      await expect(links, path).toHaveCount(count);
+      for (const link of await links.all()) await expect(link, path).toHaveAttribute('href', BOOKING_URL);
+    }
+  });
+
+  test('the contact block offers booking and email side by side, at every width', SMOKE, async ({ page }) => {
+    for (const path of ['/', '/guides']) {
+      await page.goto(path);
+      const contact = page.locator('#contact');
+      await expect(contact.getByRole('link', { name: 'Book a call' })).toHaveAttribute('href', BOOKING_URL);
+      await expect(contact.getByRole('link', { name: 'hello@hivecrestsystems.com' })).toHaveAttribute('href', 'mailto:hello@hivecrestsystems.com');
+      for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const button of await contact.locator('.button-row a').all()) {
+          const box = (await button.boundingBox())!;
+          expect(box.height, `${path} at ${width}px`).toBeGreaterThanOrEqual(44);
+          expect(box.x + box.width, `${path} at ${width}px`).toBeLessThanOrEqual(width);
+        }
+      }
+    }
+  });
+
+  test('the privacy policy and accessibility statement mention the booking page', async ({ page }) => {
+    await page.goto('/privacy');
+    await expect(page.locator('#p-share')).toContainText('Cal.com');
+    await page.goto('/accessibility');
+    await expect(page.locator('#a-limits')).toContainText('Cal.com');
   });
 });
 
