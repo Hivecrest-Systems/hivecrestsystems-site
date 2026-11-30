@@ -114,6 +114,12 @@ Each Worker needs two secrets, set in the Cloudflare dashboard under the Worker'
 Emails aren't sent locally. Wrangler prints them and saves them under `.wrangler/tmp/email/`. `npm run test:worker` tests the endpoint itself, and the browser tests use stand-ins for Turnstile and the endpoint.
 - **Addresses:** pages are served at clean addresses (`/privacy`), and `.html` addresses redirect to them. The local test server does the same.
 
+## Booking calls
+
+Every booking button links to the Cal.com booking page. The link is stored once, in `src/data/booking.ts`, so change it there. The page isn't embedded, so no Cal.com code runs on the site. Email is offered beside it in the contact block.
+
+If the booking tool changes, update the privacy policy (section 3) and the accessibility statement (section 4) too.
+
 ## Known issues
 
 None open. When a problem can't be fixed straight away, add a test marked with `test.fail(...)` and a note here; the test starts failing as a reminder once the problem is fixed.
