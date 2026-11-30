@@ -449,18 +449,139 @@ html:has(.site-header--sticky) { scroll-padding-top: var(--header-h); }
 }
 .section-sand { background: var(--hc-sand); }
 
-/* ---------- Services ---------- */
-.services {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-  padding: 112px var(--hc-gutter);
-}
-.service-grid {
+/* ---------- Services ----------
+   Plan / Build / Support rows (ServiceRows.astro). The script there adds .is-lit to the
+   row nearest the middle of the screen, and below 1100px .is-active to a card. */
+.services { padding-bottom: 112px; }
+.services__head { padding: 112px var(--hc-gutter) 48px; }
+.service-rows { border-bottom: 1px solid var(--hc-card-border); }
+.service-row { border-top: 1px solid var(--hc-card-border); }
+.service-row__inner {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 20px;
+  gap: 28px;
+  padding: 44px var(--hc-gutter);
 }
+/* Phones: the honeycomb is centred beside the word and summary. The word and the
+   honeycomb shrink a little on narrow phones, so "Support" always fits. */
+.service-row__lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.service-row__text {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+/* A honey bar marks the lit row. */
+.service-row__text::before {
+  content: '';
+  width: 56px;
+  height: 6px;
+  background: var(--hc-honey);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.service-row.is-lit .service-row__text::before { transform: none; }
+.service-row__word {
+  margin: 0;
+  font-family: var(--hc-font-mono);
+  font-weight: 800;
+  font-size: clamp(45px, 14vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.service-row__summary {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: balance; /* no single word left on the last line */
+  color: var(--hc-stone);
+}
+.service-row.is-lit .service-row__summary { color: var(--hc-body-gray); }
+.service-comb {
+  display: block;
+  width: clamp(56px, 21.5vw, 88px);
+  height: auto;
+  overflow: visible;
+}
+.service-row__cards {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+/* From 720px the honeycomb sits under the summary, and both stay in view beside a tall
+   group of cards. */
+@media (min-width: 720px) {
+  .service-row__inner { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 40px; }
+  .service-row__lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+    align-self: start;
+  }
+  .service-row__word { font-size: clamp(56px, 6.6vw, 92px); }
+  .service-comb { width: 88px; }
+}
+@media (min-width: 1100px) {
+  .service-row__inner { grid-template-columns: 368px minmax(0, 1fr); gap: 44px; }
+  .service-row__cards--many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-comb { width: 104px; }
+}
+
+/* Cells (ServiceCell.astro), on the cards and in the honeycombs. Here they're filled,
+   which is how they stay with reduced motion or without scripts. */
+.service-cell-defs { position: absolute; }
+.service-cell__fill { fill: var(--hc-honey); }
+.service-cell__edge,
+.service-cell__drawing {
+  fill: none;
+  stroke: var(--hc-honey);
+  stroke-width: 4;
+}
+.service-cell__drawing {
+  stroke: var(--hc-charcoal);
+  stroke-linecap: square;
+}
+.service-comb .service-cell__edge { stroke-width: 3; }
+.service-comb__cell:not(.service-comb__cell--own) .service-cell__edge { stroke: var(--hc-card-border); }
+
+/* With motion, cells start empty. A lit row fills its own cells in the honeycomb, one
+   after another, and the words of the other rows are dimmed (3.48:1, which passes WCAG
+   for large text). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .service-row__word {
+    color: #85837C;
+    transition: color 0.35s;
+  }
+  .js .service-row.is-lit .service-row__word { color: var(--hc-charcoal); }
+  .js .service-row__summary { transition: color 0.35s; }
+  .js .service-row__text::before { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .js .service-cell__fill {
+    transform: translateY(100px);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .js .service-comb .service-cell__edge { transition: stroke 0.35s; }
+  .js .service-comb .service-cell__drawing {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .js .service-row:not(.is-lit) .service-comb .service-cell__edge { stroke: var(--hc-card-border); }
+  .js .service-row.is-lit .service-comb .service-cell__fill { transform: none; }
+  .js .service-row.is-lit .service-comb .service-cell__drawing { opacity: 1; }
+  .js .service-comb__cell--2 > *,
+  .js .service-comb__cell--2 .service-cell__fill { transition-delay: 90ms; }
+  .js .service-comb__cell--3 > *,
+  .js .service-comb__cell--3 .service-cell__fill { transition-delay: 180ms; }
+  .js .service-comb__cell--4 > *,
+  .js .service-comb__cell--4 .service-cell__fill { transition-delay: 270ms; }
+  .js .service-card { transition: border-color 0.3s; }
+  .js .service-card.is-active .service-cell__fill { transform: none; }
+}
+
 .service-card {
   display: flex;
   flex-direction: column;
@@ -469,6 +590,17 @@ html:has(.site-header--sticky) { scroll-padding-top: var(--header-h); }
   background: var(--hc-white);
   border: 1px solid var(--hc-card-border);
   border-radius: var(--hc-radius-md);
+}
+.service-card__icon {
+  display: block;
+  flex: none;
+}
+/* Lit by scrolling below 1100px or where there's no hover (the script uses the same
+   width), and by hover on wider screens. */
+.service-card.is-active { border-color: var(--hc-honey); }
+@media (min-width: 1100px) and (hover: hover) {
+  .service-card:hover { border-color: var(--hc-honey); }
+  .js .service-card:hover .service-cell__fill { transform: none; }
 }
 .service-card__text {
   margin: 0;
@@ -491,13 +623,20 @@ html:has(.site-header--sticky) { scroll-padding-top: var(--header-h); }
   gap: 48px;
   padding: 104px var(--hc-gutter);
 }
+/* The four steps are always two per row or four across, never three and one. */
 .process-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@media (min-width: 720px) {
+  .process-list { gap: 40px 32px; }
+}
+@media (min-width: 960px) {
+  .process-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .process-step {
   display: flex;
@@ -837,12 +976,31 @@ textarea.field__control { resize: vertical; }
   flex-direction: column;
   gap: 10px;
   margin: 0;
-  padding-left: 20px;
+  padding-left: 30px; /* keeps 10 and 11 inside the list */
   font-size: 15px;
   line-height: 1.4;
   color: var(--hc-body-gray);
 }
 .toc__list a { color: var(--hc-body-gray); }
+/* The list stays in view while reading. It's beside the text from about 900px; below that
+   it's above the text, where sticking would cover the page. The extra 20px allows for a
+   scrollbar, which takes space from the layout but not from media queries. */
+@media (min-width: 920px) {
+  .toc {
+    position: sticky;
+    /* 28px plus the 4px of padding puts the label 32px below the header, level with the
+       heading of a section that was just opened. */
+    top: calc(var(--header-h) + 28px);
+    box-sizing: border-box;
+    /* On short screens the list scrolls on its own. The padding leaves room for focus
+       outlines, and the margin keeps it from moving the list before it sticks. */
+    max-height: calc(100vh - var(--header-h) - 56px);
+    max-height: calc(100svh - var(--header-h) - 56px);
+    margin-block: -4px;
+    padding-block: 4px;
+    overflow-y: auto;
+  }
+}
 .legal__body {
   flex: 999 1 560px;
   min-width: 0;
@@ -861,6 +1019,7 @@ textarea.field__control { resize: vertical; }
   display: flex;
   flex-direction: column;
   gap: 14px;
+  scroll-margin-top: 32px; /* level with the sticky contents list */
 }
 .legal__section h2 {
   margin: 0;

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PAGES } from './pages';
 
@@ -371,6 +371,80 @@ test.describe('inner pages', () => {
     });
   }
 
+  for (const [path, count] of [['/privacy', 11], ['/accessibility', 5]] as const) {
+    test(`${path}: the contents list links to every section`, SMOKE, async ({ page }) => {
+      // Many steps, which run slowly in the mobile Safari setup when many browsers run at once.
+      test.slow();
+      for (const [width, height] of [[390, 844], [1280, 800]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        const links = page.getByRole('navigation', { name: 'On this page' }).getByRole('link');
+        const sections = await page.locator('.legal__section').evaluateAll((els) =>
+          els.map((el) => ({ href: `#${el.id}`, title: el.querySelector('h2')!.textContent!.replace(/^\d+\.\s*/, '') })),
+        );
+        expect(sections).toHaveLength(count);
+        const targets = await links.evaluateAll((els) => els.map((el) => ({ href: el.getAttribute('href'), title: el.textContent })));
+        expect(targets).toEqual(sections);
+
+        for (const { href } of sections) {
+          await page.locator(`.toc a[href="${href}"]`).click();
+          await expect(page).toHaveURL(new RegExp(`${href}$`));
+          const heading = page.locator(`${href} h2`);
+          await expect(heading, `${href} at ${width}px`).toBeInViewport({ ratio: 1 });
+          const headerBottom = (await page.locator('.site-header').boundingBox())!.height;
+          expect((await heading.boundingBox())!.y, `${href} is below the header at ${width}px`).toBeGreaterThanOrEqual(headerBottom + 24);
+        }
+      }
+    });
+
+    test(`${path}: the contents list stays beside the text on wide windows only`, SMOKE, async ({ page }) => {
+      // Many steps, which run slowly in the mobile Safari setup when many browsers run at once.
+      test.slow();
+      const toc = page.locator('.toc');
+      const scrollTo = (top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+
+      // The last two are short windows, where a long list has to scroll on its own.
+      for (const [width, height] of [[920, 800], [1024, 768], [1440, 900], [1280, 560], [1280, 420]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        // It sticks 32px below the header, less the 4px of room for focus outlines, from when
+        // it gets there until it reaches the end of the text (or the page can't scroll further).
+        const stuck = await page.evaluate(() => {
+          const list = document.querySelector('.toc')!;
+          const box = list.getBoundingClientRect();
+          const area = list.parentElement!;
+          const areaBottom = area.getBoundingClientRect().bottom - parseFloat(getComputedStyle(area).paddingBottom);
+          const offset = document.querySelector<HTMLElement>('.site-header')!.offsetHeight + 28;
+          const pageEnd = document.documentElement.scrollHeight - window.innerHeight;
+          return { from: box.top - offset, to: Math.min(areaBottom - box.height - offset, pageEnd) };
+        });
+        expect(stuck.to - stuck.from, `room to stick at ${width}x${height}`).toBeGreaterThan(200);
+        const headerBottom = (await page.locator('.site-header').boundingBox())!.height;
+        const text = (await page.locator('.legal__body').boundingBox())!;
+        for (const share of [0.1, 0.5, 0.9]) {
+          await scrollTo(stuck.from + (stuck.to - stuck.from) * share);
+          await expect.poll(async () => Math.round((await toc.boundingBox())!.y - headerBottom), `${width}x${height}`).toBe(28);
+          const box = (await toc.boundingBox())!;
+          expect(box.y + box.height, `fits a ${width}x${height} window`).toBeLessThanOrEqual(height);
+          expect(box.x + box.width, `clear of the text at ${width}px`).toBeLessThanOrEqual(text.x);
+        }
+        // Even the last link can be reached and used.
+        await toc.getByRole('link').last().click();
+        await expect(page.locator('.legal__section h2').last()).toBeInViewport({ ratio: 1 });
+      }
+
+      // Narrower windows: the list is above the text and scrolls away.
+      for (const width of [390, 834, 899]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const box = (await toc.boundingBox())!;
+        expect(box.y + box.height, `above the text at ${width}px`).toBeLessThanOrEqual((await page.locator('.legal__body').boundingBox())!.y);
+        await scrollTo(box.y + box.height + 10);
+        await expect(toc).not.toBeInViewport();
+      }
+    });
+  }
+
   test('the header stays at the top while reading, with a button to book a consultation', SMOKE, async ({ page }) => {
     for (const [width, label] of [[390, 'Book a call'], [1280, 'Book a consultation']] as const) {
       await page.setViewportSize({ width, height: 800 });
@@ -519,6 +593,193 @@ test.describe('hero honeycomb motion', () => {
       expect(near(await honey(), target), 'stays on the tapped cell').toBe(true);
     });
   });
+});
+
+test.describe('Plan, Build and Support', () => {
+  // How many cells each row fills in its honeycomb.
+  const CELLS = { plan: 1, build: 4, support: 1 };
+  type Group = keyof typeof CELLS;
+  const GROUPS = Object.keys(CELLS) as Group[];
+
+  /** Puts the middle of an element in the middle of the screen, below the sticky header. */
+  const scrollToMiddle = (target: Locator) =>
+    target.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const top = document.querySelector<HTMLElement>('.site-header')!.offsetHeight;
+      const middle = top + (window.innerHeight - top) / 2;
+      window.scrollTo({ top: window.scrollY + box.top + box.height / 2 - middle, behavior: 'instant' });
+    });
+  const row = (page: Page, group: Group) => page.locator(`.service-row[data-group="${group}"]`);
+  const litRows = (page: Page) =>
+    page.locator('.service-row.is-lit').evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.group));
+  const activeCards = (page: Page) => page.locator('.service-card.is-active .item-title').allTextContents();
+  /** How many of the matching cells are full of honey. */
+  const filled = (target: Locator) =>
+    target.locator('.service-cell__fill').evaluateAll(
+      (fills) => fills.filter((f) => Math.abs(new DOMMatrix(getComputedStyle(f).transform).m42) < 1).length,
+    );
+  const hasHover = (page: Page) => page.evaluate(() => matchMedia('(hover: hover)').matches);
+
+  test('scrolling lights one row at a time, which fills its own cells', SMOKE, async ({ page }) => {
+    await page.goto('/');
+    expect(await litRows(page), 'at the top of the page').toEqual([]);
+    for (const group of [...GROUPS, ...GROUPS.toReversed()]) {
+      await scrollToMiddle(row(page, group));
+      await expect.poll(() => litRows(page)).toEqual([group]);
+      for (const other of GROUPS) {
+        const comb = row(page, other).locator('.service-comb');
+        await expect.poll(() => filled(comb), `${other} cells while ${group} is lit`).toBe(other === group ? CELLS[group] : 0);
+      }
+    }
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect.poll(() => litRows(page), 'at the end of the page').toEqual([]);
+  });
+
+  test('a mouse never changes which row is lit', SMOKE, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'There is no mouse on phones.');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    // Puts the line between Plan and Build mid-screen, so there's plenty of both to point at.
+    await row(page, 'build').evaluate((el) =>
+      window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - window.innerHeight / 2, behavior: 'instant' }),
+    );
+    await expect.poll(async () => (await litRows(page)).length).toBe(1);
+    const before = await litRows(page);
+    for (const y of [300, 500, 340, 460]) {
+      await page.mouse.move(80, y, { steps: 3 });
+      await page.mouse.click(80, y);
+      await page.waitForTimeout(100);
+      expect(await litRows(page), `after pointing and clicking at ${y}px`).toEqual(before);
+    }
+  });
+
+  test('on phone and tablet-sized windows, cards light up by scrolling, not hover', SMOKE, async ({ page, isMobile }) => {
+    test.slow();
+    for (const [width, height] of [[390, 844], [834, 1112], [1099, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const cards = page.locator('.service-card');
+      const titles = await cards.locator('.item-title').allTextContents();
+      expect(titles).toHaveLength(6);
+      for (const [i, title] of titles.entries()) {
+        await scrollToMiddle(cards.nth(i));
+        await expect.poll(() => activeCards(page), `card lit at ${width}px`).toEqual([title]);
+        await expect.poll(() => filled(page.locator('.service-card')), `icons filled at ${width}px`).toBe(1);
+      }
+      if (isMobile || !(await hasHover(page))) continue;
+      await scrollToMiddle(cards.nth(2));
+      await expect.poll(() => activeCards(page)).toEqual([titles[2]]);
+      const next = (await cards.nth(3).boundingBox())!;
+      await page.mouse.move(next.x + 20, Math.min(next.y + 20, height - 5));
+      await page.waitForTimeout(600);
+      expect(await filled(cards.nth(3)), `hovering does nothing at ${width}px`).toBe(0);
+      await page.mouse.move(0, 0);
+    }
+  });
+
+  test('on wide screens with a mouse, a card lights up on hover, not by scrolling', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'There is no mouse on phones.');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    test.skip(!(await hasHover(page)), 'This browser says it has no mouse here.');
+    const cards = page.locator('.service-card');
+    for (const i of [0, 2, 5]) {
+      await page.mouse.move(0, 0);
+      await scrollToMiddle(cards.nth(i));
+      await expect.poll(async () => (await litRows(page)).length).toBe(1);
+      await expect.poll(() => filled(cards.nth(i))).toBe(0);
+      expect(await activeCards(page)).toEqual([]);
+      await cards.nth(i).hover();
+      await expect.poll(() => filled(cards.nth(i))).toBe(1);
+    }
+  });
+
+  test('with reduced motion, every icon is filled and scrolling changes nothing', SMOKE, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    for (const group of GROUPS) {
+      await scrollToMiddle(row(page, group));
+      await page.waitForTimeout(150);
+      expect(await litRows(page)).toEqual([]);
+      expect(await activeCards(page)).toEqual([]);
+      expect(await filled(row(page, group).locator('.service-comb'))).toBe(CELLS[group]);
+    }
+    expect(await filled(page.locator('.service-card'))).toBe(6);
+    await expect(row(page, 'build').locator('.service-row__word')).toHaveCSS('color', 'rgb(24, 24, 27)');
+  });
+
+  test('without scripts, every icon is filled and no word is dimmed', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(row(page, 'build').locator('.service-row__word')).toHaveCSS('color', 'rgb(24, 24, 27)');
+    await expect(page.locator('.service-card .service-cell__fill').first()).toHaveCSS('transform', 'none');
+    await context.close();
+  });
+
+  test('a lit row meets WCAG 2.1 AA (axe)', async ({ page }) => {
+    test.slow();
+    await page.goto('/');
+    await scrollToMiddle(row(page, 'build'));
+    await expect.poll(() => litRows(page)).toEqual(['build']);
+    await page.waitForTimeout(1000); // Lets the colours finish changing.
+    const { violations } = await new AxeBuilder({ page }).include('#services').withTags(WCAG_TAGS).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  });
+
+  test('the honeycomb lines up with the words and never covers them or the cards', SMOKE, async ({ page }) => {
+    test.slow();
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 344, 360, 390, 425, 480, 600, 719, 720, 834, 1024, 1099, 1100, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const problems = await page.evaluate(() => {
+        const overlaps = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        const textBox = (el: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        };
+        const middle = (box: DOMRect) => box.top + box.height / 2;
+        return [...document.querySelectorAll<HTMLElement>('.service-row')].flatMap((el) => {
+          const comb = el.querySelector('.service-comb')!.getBoundingClientRect();
+          const word = textBox(el.querySelector('.service-row__word')!);
+          const summary = textBox(el.querySelector('.service-row__summary')!);
+          const cards = [...el.querySelectorAll('.service-card')].map((card) => card.getBoundingClientRect());
+          const found: string[] = [];
+          if (overlaps(comb, word) || overlaps(comb, summary)) found.push('covers the words');
+          if (cards.some((card) => [comb, word, summary].some((box) => overlaps(card, box)))) found.push('a card covers something');
+          if (word.right > window.innerWidth || comb.right > window.innerWidth) found.push('runs off the screen');
+          if (window.innerWidth < 720) {
+            const text = el.querySelector('.service-row__text')!.getBoundingClientRect();
+            if (Math.abs(middle(text) - middle(comb)) > 1) found.push('is not centred beside the words');
+            if (Math.abs(comb.right - cards[0].right) > 1) found.push('does not end where the cards end');
+            if (comb.left - word.right < 8) found.push('is too close to the word');
+          }
+          return found.map((problem) => `${el.dataset.group}: ${problem}`);
+        });
+      });
+      expect(problems, `honeycomb at ${width}px`).toEqual([]);
+    }
+  });
+});
+
+test('How we work shows its four steps two per row or four across', SMOKE, async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.process-step .item-title')).toHaveText(['Discover', 'Develop', 'Build', 'Run']);
+  for (const width of [320, 390, 600, 719, 720, 834, 959, 960, 1024, 1099, 1100, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const perRow = await page.locator('.process-step').evaluateAll((steps) => {
+      const rows = new Map<number, number>();
+      for (const step of steps) {
+        const top = Math.round(step.getBoundingClientRect().top);
+        rows.set(top, (rows.get(top) ?? 0) + 1);
+      }
+      return [...rows.values()];
+    });
+    expect(perRow, `steps per row at ${width}px`).toEqual(width < 960 ? [2, 2] : [4]);
+  }
 });
 
 test.describe('search engines', () => {

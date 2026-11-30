@@ -4,7 +4,8 @@ import HeroHoneycomb from '../components/HeroHoneycomb.astro';
 import SiteLogo from '../components/SiteLogo.astro';
 import HeaderHeight from '../components/HeaderHeight.astro';
 import { PROJECT_TYPES, TURNSTILE_ACTION, TURNSTILE_SITE_KEY } from '../data/portfolio-form';
-import { SERVICES, homepageStructuredData } from '../data/seo';
+import { homepageStructuredData } from '../data/seo';
+import ServiceRows from '../components/ServiceRows.astro';
 import ContactFooter from '../components/ContactFooter.astro';
 
 // Phrases typed after "$ hivecrest builds" in the hero.
@@ -26,12 +27,9 @@ const navLinks = [
   { href: '#about', label: 'About', num: '05' },
 ];
 
-// Service cards; the same list feeds the structured data in src/data/seo.ts.
-const services = SERVICES;
-
 const steps = [
   { title: 'Discover', text: "We learn how your business runs and what's slowing it down." },
-  { title: 'Design', text: 'We plan and prototype before writing code, while changes are still cheap.' },
+  { title: 'Develop', text: 'We develop a plan and prototype first, while changes are still cheap.' },
   { title: 'Build', text: 'We ship in short cycles you can review and test as we go.' },
   { title: 'Run', text: "We host, monitor and keep improving what we've built together." },
 ];
@@ -46,10 +44,8 @@ const benefits = [
 const projectTypes = PROJECT_TYPES;
 
 const govCodes = [
-  { label: 'NAICS', lines: ['541511 Custom computer programming', '541512 Computer systems design', '541519 Other computer services'] },
+  { label: 'NAICS', lines: ['541511 Custom computer programming', '541512 Computer systems design', '518210 Computing infrastructure and web hosting'] },
   { label: 'PSC', lines: ['DA01 Application development'] },
-  { label: 'UEI', lines: ['[PENDING SAM.GOV]'] },
-  { label: 'CAGE', lines: ['[PENDING]'] },
 ];
 ---
 <BaseLayout
@@ -95,22 +91,15 @@ const govCodes = [
 </div>
 </div>
 </section>
-<section id="services" class="container services">
+<section id="services" class="services">
+<div class="container services__head">
 <div class="section-head">
 <p class="eyebrow">01 / SERVICES</p>
 <h2 class="section-title">What we build and run</h2>
 <p class="section-intro">From a first website to a full system, every piece is built to fit with the rest.</p>
 </div>
-<div class="service-grid">
-{services.map((s) => (
-<article class="service-card">
-<svg viewBox="0 0 100 100" width="36" height="36" aria-hidden="true"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#E39A2B"></polygon><polyline points="34,62 50,46 66,62" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="square"></polyline></svg>
-<h3 class="item-title">{s.title}</h3>
-<p class="service-card__text">{s.text}</p>
-<p class="service-card__tags">{s.tags}</p>
-</article>
-))}
 </div>
+<ServiceRows />
 </section>
 
 <section class="section-dark">

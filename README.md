@@ -70,7 +70,7 @@ Read `brand/BRAND.md` before making any visual change.
 
 ## Hosting
 
-The site is served by two Cloudflare Workers that serve only static files, with no Worker code. Cloudflare's Workers Builds builds each one from this repository with `npm run build`. Settings are in `wrangler.jsonc`.
+The site is served by two Cloudflare Workers. Each serves the static files, plus a small script for the portfolio form (see below). Cloudflare's Workers Builds builds each one from this repository with `npm run build`. Settings are in `wrangler.jsonc`.
 
 | Worker | Built from | Deploy command | Serves |
 |---|---|---|---|
