@@ -1,7 +1,11 @@
 // Every page on the site. Add new pages here so all checks cover them, including each
 // published guide (src/content/guides/).
 export const PAGES = [
-  { slug: 'home', path: '/', title: 'Hivecrest Systems | Software, web, cloud and IT consulting' },
+  { slug: 'home', path: '/', title: 'Hivecrest Systems | Maryland IT and software company' },
+  { slug: 'about', path: '/about', title: 'About Hivecrest Systems | Maryland IT and software company' },
+  { slug: 'services', path: '/services', title: 'IT and software services in Maryland | Hivecrest Systems' },
+  { slug: 'government', path: '/government', title: 'Government IT and software | Hivecrest Systems' },
+  { slug: 'contact', path: '/contact', title: 'Contact Hivecrest Systems | Book a call or email us' },
   { slug: 'privacy', path: '/privacy', title: 'Privacy policy | Hivecrest Systems' },
   { slug: 'accessibility', path: '/accessibility', title: 'Accessibility statement | Hivecrest Systems' },
   { slug: 'guides', path: '/guides', title: 'Guides | Hivecrest Systems' },

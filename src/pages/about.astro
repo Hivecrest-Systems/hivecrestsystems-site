@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+import { pageStructuredData } from '../data/seo';
+
+const TITLE = 'About Hivecrest Systems | Maryland IT and software company';
+const DESCRIPTION = 'Hivecrest Systems is a Maryland IT and software company for businesses and public agencies. See what we do, how we work and what to expect.';
+const expect = [
+  { title: 'A team for the whole picture', text: 'Planning, building and support all come from one partner.' },
+  { title: 'Plain answers', text: "You'll always know what's built, what's next and what it costs." },
+  { title: 'Work you can see', text: 'We ship in short cycles you can review and test as we go.' },
+  { title: 'Support after launch', text: 'Hosting, updates, monitoring and fixes on a predictable monthly plan.' },
+];
+---
+<BaseLayout title={TITLE} description={DESCRIPTION} path="/about">
+<script type="application/ld+json" slot="head" set:html={JSON.stringify(pageStructuredData('AboutPage', 'About', '/about', TITLE, DESCRIPTION))} />
+<SiteHeader current="about" />
+
+<main>
+<PageIntro eyebrow="ABOUT" title="About Hivecrest Systems" meta="A Maryland IT and software company for businesses and public agencies." />
+
+<section class="container about page-section">
+<div class="about__head">
+<h2 class="section-title">One partner for the whole system</h2>
+</div>
+<div class="about__body">
+<p>Hivecrest Systems is a software and IT services company based in Maryland. We design, build and support the technology that businesses and public agencies depend on, from a first website to cloud infrastructure.</p>
+<p>We build the way a honeycomb does: small, solid pieces that fit together into one strong system.</p>
+<p><a href="/services" class="text-link">See our services</a></p>
+</div>
+</section>
+
+<section class="section-sand">
+<div class="container page-section">
+<h2 class="section-title">What you can expect</h2>
+<ul class="expect-grid">
+{expect.map((item) => (
+<li>
+<svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#E39A2B"></polygon></svg>
+<h3 class="item-title">{item.title}</h3>
+<p>{item.text}</p>
+</li>
+))}
+</ul>
+</div>
+</section>
+
+<section class="container page-section">
+<h2 class="section-title">Company details</h2>
+<dl class="fact-list">
+<div><dt>Company</dt><dd>Hivecrest Systems LLC</dd></div>
+<div><dt>Based in</dt><dd>Maryland, USA</dd></div>
+<div><dt>What we do</dt><dd>IT consulting, websites, online stores, apps, automation, cloud services and ongoing support</dd></div>
+<div><dt>Who we serve</dt><dd>Small and mid-size businesses, public agencies and prime contractors</dd></div>
+<div><dt>Where we work</dt><dd>Across the Mid-Atlantic, and remotely nationwide</dd></div>
+<div><dt>Website</dt><dd>hivecrestsystems.com</dd></div>
+<div><dt>Email</dt><dd><a href="mailto:hello@hivecrestsystems.com">hello@hivecrestsystems.com</a></dd></div>
+</dl>
+</section>
+</main>
+
+<ContactFooter current="about" />
+</BaseLayout>

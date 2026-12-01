@@ -42,8 +42,9 @@ export function homepageStructuredData() {
       {
         '@type': 'Organization',
         '@id': ORGANIZATION_ID,
-        name: 'Hivecrest Systems LLC',
-        alternateName: 'Hivecrest Systems',
+        name: 'Hivecrest Systems',
+        legalName: 'Hivecrest Systems LLC',
+        description: 'Hivecrest Systems is a Maryland IT and software company.',
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/assets/icon-512.png`,
         email: 'hello@hivecrestsystems.com',
@@ -77,7 +78,27 @@ export function homepageStructuredData() {
         '@id': `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: 'Hivecrest Systems',
+        // Google's suggested backup if it can't use the name above.
+        alternateName: 'hivecrestsystems.com',
         publisher: { '@id': ORGANIZATION_ID },
+      },
+    ],
+  };
+}
+
+/** Structured data for a main page: what it is, and its place under the homepage. */
+export function pageStructuredData(type: string, name: string, path: string, title: string, description: string) {
+  const url = `${SITE_URL}${path}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': type, '@id': url, url, name: title, description, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': ORGANIZATION_ID } },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name, item: url },
+        ],
       },
     ],
   };

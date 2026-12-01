@@ -177,7 +177,6 @@ html:has(.site-header--sticky) { scroll-padding-top: var(--header-h); }
    into a panel behind a Menu button. Without scripts (no .js class on <html>)
    the links simply wrap below the logo instead. */
 .menu-toggle,
-.main-nav__num,
 .main-nav__cta-icon { display: none; }
 .menu-toggle__icon--close { display: none; }
 .is-open .menu-toggle__icon--open { display: none; }
@@ -227,13 +226,6 @@ html:has(.site-header--sticky) { scroll-padding-top: var(--header-h); }
     justify-content: space-between;
     min-height: 56px;
     border-bottom: 1px solid var(--hc-divider-dark);
-  }
-  .js .main-nav__num {
-    display: inline;
-    font-family: var(--hc-font-mono);
-    font-size: 13px;
-    letter-spacing: 1px;
-    color: var(--hc-muted-on-dark);
   }
   .js .main-nav .main-nav__cta {
     justify-content: center;
@@ -810,10 +802,6 @@ textarea.field__control { resize: vertical; }
   line-height: 1.6;
   color: var(--hc-body-gray);
 }
-.gov__cta {
-  align-self: flex-start;
-  margin-top: 8px;
-}
 .gov-codes {
   flex: 1 1 420px;
   display: grid;
@@ -925,7 +913,8 @@ textarea.field__control { resize: vertical; }
 }
 .legal-nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 14px 24px;
 }
 .legal-nav a { color: var(--hc-muted-on-dark); }
 .legal-nav a[aria-current="page"] { color: var(--hc-light-text); }
@@ -1230,5 +1219,190 @@ textarea.field__control { resize: vertical; }
     letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--hc-stone);
+  }
+}
+
+/* ---------- Main pages: About, Services, Government and Contact ---------- */
+.main-nav__link[aria-current="page"] { color: var(--hc-honey); }
+@media (min-width: 820px) {
+  .main-nav__link[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+  }
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.page-section {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 88px var(--hc-gutter);
+}
+.page-section.about { flex-direction: row; }
+.page-section > p { margin: 0; }
+
+/* Grids of short items, each under a thin line. */
+.expect-grid,
+.capability-list,
+.home-guides__list,
+.contact-grid {
+  display: grid;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.expect-grid li,
+.capability-list li,
+.home-guides__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hc-soft-on-dark);
+}
+:is(.expect-grid, .capability-list, .home-guides__list, .contact-card, .two-up) p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--hc-body-gray);
+}
+@media (min-width: 720px) {
+  .expect-grid,
+  .capability-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .expect-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .capability-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Two columns on wide windows, one above the other on phones. */
+.two-up {
+  display: grid;
+  gap: 40px;
+}
+.two-up > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 720px) {
+  .two-up { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.plain-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--hc-body-gray);
+}
+.plain-list li::marker,
+.service-card__list li::marker { color: var(--hc-honey); }
+
+/* Homepage: the link under the services, and the guides. */
+.services__more { padding: 24px var(--hc-gutter) 0; }
+.home-guides__list a {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .home-guides__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* About: company details. */
+.fact-list {
+  margin: 0;
+  border-bottom: 1px solid var(--hc-card-border);
+}
+.fact-list div {
+  display: grid;
+  gap: 4px;
+  padding: 18px 0;
+  border-top: 1px solid var(--hc-card-border);
+}
+.fact-list dt {
+  font-family: var(--hc-font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--hc-stone);
+}
+.fact-list dd {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 720px) {
+  .fact-list div {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: baseline;
+  }
+}
+
+/* Services: what each service can include, and its guide. */
+.service-page { padding-bottom: 88px; }
+.service-page .service-row:first-child { border-top: 0; }
+.service-row[id],
+.service-card[id] { scroll-margin-top: 24px; }
+.service-card__list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--hc-body-gray);
+}
+.service-card__guide {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hc-card-border);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.service-card__guide span { color: var(--hc-stone); }
+.service-card__guide a { font-weight: 500; }
+
+/* Government: the codes use the full width. */
+.code-list {
+  flex: none;
+  width: 100%;
+}
+
+/* Contact: four ways to get in touch. */
+.contact-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 720px) {
+  .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px;
+  background: var(--hc-white);
+  border: 1px solid var(--hc-card-border);
+  border-radius: var(--hc-radius-md);
+}
+.contact-card .btn {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: auto;
+}
+@media (max-width: 399px) {
+  .contact-card { padding: 20px; }
+  .contact-card .btn {
+    padding: 0 14px;
+    font-size: 14px;
   }
 }
