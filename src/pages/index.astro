@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroHoneycomb from '../components/HeroHoneycomb.astro';
-import SiteLogo from '../components/SiteLogo.astro';
-import HeaderHeight from '../components/HeaderHeight.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { publishedGuides, guidePath } from '../data/guides';
 import { PROJECT_TYPES, TURNSTILE_ACTION, TURNSTILE_SITE_KEY } from '../data/portfolio-form';
 import { homepageStructuredData } from '../data/seo';
 import ServiceRows from '../components/ServiceRows.astro';
 import { BOOKING_URL } from '../data/booking';
+import { GOV_CODES } from '../data/government';
 import ContactFooter from '../components/ContactFooter.astro';
 
 // Phrases typed after "$ hivecrest builds" in the hero.
@@ -20,13 +21,14 @@ const typedPhrases = [
 // The line is monospaced, so the phrase with the most characters is the widest.
 const longestPhrase = typedPhrases.reduce((a, b) => (b.length > a.length ? b : a));
 
-// Main links. The numbers match the section eyebrows and show in the phone menu.
-const navLinks = [
-  { href: '#services', label: 'Services', num: '01' },
-  { href: '#work', label: 'Work', num: '03' },
-  { href: '#government', label: 'Government', num: '04' },
-  { href: '#about', label: 'About', num: '05' },
-];
+// The guides linked from the homepage.
+const HOME_GUIDES = ['small-business-website-cost', 'ai-automation-small-business', 'how-government-buys-it-services'];
+const allGuides = await publishedGuides();
+const homeGuides = HOME_GUIDES.map((id) => {
+  const guide = allGuides.find((entry) => entry.id === id);
+  if (!guide) throw new Error(`The homepage links to a guide that isn't published: ${id}`);
+  return guide;
+});
 
 const steps = [
   { title: 'Discover', text: "We learn how your business runs and what's slowing it down." },
@@ -43,35 +45,14 @@ const benefits = [
 
 // The project types and Turnstile settings are shared with the Worker that receives the form.
 const projectTypes = PROJECT_TYPES;
-
-const govCodes = [
-  { label: 'NAICS', lines: ['541511 Custom computer programming', '541512 Computer systems design', '518210 Computing infrastructure and web hosting'] },
-  { label: 'PSC', lines: ['DA01 Application development'] },
-];
 ---
 <BaseLayout
-  title="Hivecrest Systems | Software, web, cloud and IT consulting"
-  description="Hivecrest Systems designs, builds and supports the websites, software, cloud and automation that businesses and public agencies run on."
+  title="Hivecrest Systems | Maryland IT and software company"
+  description="Hivecrest Systems is a Maryland IT and software company. We plan, build and support websites, apps, cloud and automation for businesses and government."
   path="/"
 >
 <script type="application/ld+json" slot="head" set:html={JSON.stringify(homepageStructuredData())} />
-<header class="site-header site-header--sticky">
-<div class="container topbar topbar--menu">
-<SiteLogo href="#top" />
-<button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">
-<svg class="menu-toggle__icon menu-toggle__icon--open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-<svg class="menu-toggle__icon menu-toggle__icon--close" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-<span class="menu-toggle__label">Menu</span>
-</button>
-<nav id="main-nav" aria-label="Main" class="main-nav">
-{navLinks.map((l) => (
-<a href={l.href} class="main-nav__link">{l.label}<span class="main-nav__num" aria-hidden="true">{l.num}</span></a>
-))}
-<a href={BOOKING_URL} class="btn btn--sm btn--honey main-nav__cta"><svg class="main-nav__cta-icon" viewBox="0 0 100 100" width="18" height="18" aria-hidden="true"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#18181B"></polygon></svg>Book a call</a>
-</nav>
-</div>
-</header>
-<HeaderHeight />
+<SiteHeader current="home" />
 
 <main id="main">
 <section id="top" class="hero">
@@ -84,7 +65,7 @@ const govCodes = [
 <span class="hero__terminal-line hero__terminal-sizer"><span class="hero__prompt">$</span> hivecrest builds <span class="hero__typed">{longestPhrase}</span><span class="hc-cursor"></span></span>
 <span class="hero__terminal-line"><span class="hero__prompt">$</span> hivecrest builds <span id="typed" class="hero__typed" data-phrases={JSON.stringify(typedPhrases)}>{typedPhrases[0]}</span><span class="hc-cursor"></span></span>
 </p>
-<p class="hero__lede">Hivecrest Systems designs, builds and supports the websites, software, cloud and automation that businesses and public agencies run on.</p>
+<p class="hero__lede">Hivecrest Systems is a Maryland IT and software company. We build and support websites, apps, cloud and automation for businesses and government.</p>
 <div class="button-row">
 <a href={BOOKING_URL} class="btn btn--honey">Book a free consultation</a>
 <a href="#services" class="btn btn--ghost-dark">See what we build</a>
@@ -101,6 +82,7 @@ const govCodes = [
 </div>
 </div>
 <ServiceRows />
+<p class="container services__more"><a href="/services" class="text-link">See what each service can include</a></p>
 </section>
 
 <section class="section-dark">
@@ -182,10 +164,10 @@ const govCodes = [
 <p class="eyebrow">04 / PUBLIC SECTOR</p>
 <h2 class="section-title">Ready for government work</h2>
 <p class="gov__text">A Maryland Company delivering Software Development and IT Services to Agencies and prime contractors. Teaming inquiries are welcome.</p>
-<a href="#contact" class="btn btn--md btn--outline gov__cta">Capability statement [PDF coming soon]</a>
+<div class="button-row"><a href="/government" class="btn btn--md btn--outline">Government details</a><a href="#contact" class="btn btn--md btn--outline">Capability statement [PDF coming soon]</a></div>
 </div>
 <dl class="gov-codes">
-{govCodes.map((c) => (
+{GOV_CODES.map((c) => (
 <div class="gov-codes__item">
 <dt>{c.label}</dt>
 <dd>{c.lines.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</dd>
@@ -203,6 +185,22 @@ const govCodes = [
 <div class="about__body">
 <p>Hivecrest Systems is a Software and IT Services company. We design, build and support the technology that businesses and public agencies depend on, from a first website to cloud infrastructure.</p>
 <p>We build the way a honeycomb does: small, solid pieces that fit together into one strong system. You get a team for the whole picture, plain answers on cost and timing, and support that continues after launch.</p>
+<p><a href="/about" class="text-link">More about Hivecrest Systems</a></p>
+</div>
+</section>
+
+<section class="section-sand" aria-labelledby="home-guides">
+<div class="container page-section">
+<div class="section-head">
+<p class="eyebrow">06 / GUIDES</p>
+<h2 id="home-guides" class="section-title">Plain answers before you start</h2>
+</div>
+<ul class="home-guides__list">
+{homeGuides.map((guide) => (
+<li><a href={guidePath(guide)}>{guide.data.title}</a><p>{guide.data.description}</p></li>
+))}
+</ul>
+<p><a href="/guides" class="text-link">See all the guides</a></p>
 </div>
 </section>
 
@@ -213,34 +211,6 @@ const govCodes = [
 <ContactFooter />
 
 <script>
-  // Phone menu: the Menu button shows and hides the main links (see .menu-toggle in site.css).
-  const toggle = document.getElementById('menu-toggle');
-  const nav = document.getElementById('main-nav');
-  const topbar = toggle?.closest('.topbar');
-  if (toggle && nav && topbar) {
-    const label = toggle.querySelector('.menu-toggle__label');
-    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-    const setOpen = (open: boolean) => {
-      topbar.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      if (label) label.textContent = open ? 'Close' : 'Menu';
-    };
-    toggle.addEventListener('click', () => setOpen(!isOpen()));
-    // Following a link, pressing Escape or tapping elsewhere closes the menu.
-    nav.addEventListener('click', (event) => {
-      if ((event.target as Element).closest('a')) setOpen(false);
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-    document.addEventListener('click', (event) => {
-      if (isOpen() && !topbar.contains(event.target as Node)) setOpen(false);
-    });
-  }
-
   // Floating "Book a call" on phones: visible between the hero buttons and the footer.
   const floatCta = document.getElementById('float-cta');
   const heroButtons = document.querySelector('.hero .button-row');

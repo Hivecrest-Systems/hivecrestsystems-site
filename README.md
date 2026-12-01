@@ -43,9 +43,10 @@ Browser tests run inside the official Playwright container, so screenshots look 
 ```
 src/
   layouts/BaseLayout.astro   Shared <head>: title, description, social preview, icons, font preloads
-  pages/index.astro          Homepage
-  pages/privacy.astro        Privacy policy
-  components/                Site logo, crest icon, hero honeycomb (drawings and motion), footer bar
+  pages/                     Homepage, About, Services, Government, Contact, Guides, Privacy and Accessibility
+  content/guides/            The guides, one Markdown file each
+  data/                      Services, government codes, booking link, search data and other shared details
+  components/                Headers, logo, service rows, hero honeycomb (drawings and motion), footers
   styles/site.css            All site styles, built on the brand tokens
 public/assets/               Favicons, social preview image, logos (copied to the site as-is)
 brand/                       Brand guide, design tokens, logo files and fonts (the site's fonts are served from here)

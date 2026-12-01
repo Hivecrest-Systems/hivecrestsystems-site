@@ -2,6 +2,8 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PAGES } from './pages';
 import { BOOKING_URL } from '../src/data/booking';
+import { GOV_CODES, NIGP_CODES } from '../src/data/government';
+import { SERVICE_GROUPS, SERVICES } from '../src/data/services';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
@@ -257,7 +259,7 @@ test.describe('home page header', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     const toggle = page.locator('#menu-toggle');
-    const services = page.locator('#main-nav a[href="#services"]');
+    const services = page.locator('#main-nav a[href="/services"]');
 
     await expect(toggle).toHaveAccessibleName('Menu');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -275,7 +277,7 @@ test.describe('home page header', () => {
     await expect(services).toBeHidden();
 
     await toggle.click();
-    await page.locator('#main-nav a[href="#work"]').click();
+    await page.locator('#main-nav a[href="/#work"]').click();
     await expect(page).toHaveURL(/#work$/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
@@ -302,11 +304,11 @@ test.describe('home page header', () => {
       const header = page.locator('.site-header');
       await page.evaluate(() => window.scrollTo(0, document.getElementById('government')!.offsetTop));
       await expect.poll(async () => (await header.boundingBox())!.y).toBe(0);
-      await expect(page.locator('#menu-toggle, #main-nav a[href="#services"]').locator('visible=true')).toHaveCount(1);
+      await expect(page.locator('#menu-toggle, #main-nav a[href="/services"]').locator('visible=true')).toHaveCount(1);
 
       await page.evaluate(() => window.scrollTo(0, 0));
       if (width < 820) await page.locator('#menu-toggle').click();
-      await page.locator('#main-nav a[href="#work"]').click();
+      await page.locator('#main-nav a[href="/#work"]').click();
       await expect(page).toHaveURL(/#work$/);
       const headerBottom = (await header.boundingBox())!.height;
       await expect
@@ -319,7 +321,7 @@ test.describe('home page header', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
     await expect(page.locator('#menu-toggle')).toBeHidden();
-    await expect(page.locator('#main-nav a[href="#services"]')).toBeVisible();
+    await expect(page.locator('#main-nav a[href="/services"]')).toBeVisible();
     await expect(page.locator(`#main-nav a[href="${BOOKING_URL}"]`)).toBeVisible();
   });
 
@@ -594,11 +596,135 @@ test.describe('hero honeycomb motion', () => {
   });
 });
 
+test.describe('main pages', () => {
+  const MENU = ['/services', '/#work', '/government', '/about', BOOKING_URL];
+
+  // One test per page: checking every page in one test is too slow in Safari.
+  for (const path of ['/', '/about', '/services', '/government', '/contact']) {
+    test(`${path}: the same menu shows which page is open, and works on phones`, SMOKE, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      const nav = page.locator('#main-nav');
+      expect(await nav.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual(MENU);
+
+      // The menu marks the open page. The homepage and Contact aren't in the menu.
+      const current = nav.locator('[aria-current="page"]');
+      if (MENU.includes(path)) await expect(current).toHaveAttribute('href', path);
+      else await expect(current).toHaveCount(0);
+
+      await expect(nav).toBeHidden();
+      await page.locator('#menu-toggle').click();
+      for (const link of await nav.locator('a').all()) {
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      await page.keyboard.press('Escape');
+      await expect(nav).toBeHidden();
+
+      // Every size from the first with the full menu fits on one line.
+      for (const width of [820, 834, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect(page.locator('#menu-toggle')).toBeHidden();
+        const tops = await nav.locator('.main-nav__link').evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().top)));
+        expect(new Set(tops).size, `menu lines at ${width}px`).toBe(1);
+      }
+    });
+  }
+
+  test('Work opens the portfolio form on the homepage, below the sticky header', SMOKE, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/about');
+    await page.locator('#main-nav a[href="/#work"]').click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect
+      .poll(async () => {
+        const header = (await page.locator('.site-header').boundingBox())!;
+        const heading = (await page.locator('#work .eyebrow').first().boundingBox())!;
+        return heading.y >= header.y + header.height && heading.y < 800;
+      })
+      .toBe(true);
+  });
+
+  test('the services page lists every service with what it can include, and its guide', SMOKE, async ({ page }) => {
+    await page.goto('/services');
+    await expect(page.locator('h2.service-row__word')).toHaveText(SERVICE_GROUPS.map((group) => group.word));
+    const cards = page.locator('.service-card');
+    await expect(cards.locator('h3')).toHaveText(SERVICES.map((service) => service.title));
+    for (const [i, service] of SERVICES.entries()) {
+      await expect(cards.nth(i).locator('li')).toHaveText(service.includes);
+      const guide = cards.nth(i).locator('.service-card__guide a');
+      if (service.guide) await expect(guide).toHaveAttribute('href', `/guides/${service.guide}`);
+      else await expect(guide).toHaveCount(0);
+    }
+    // The homepage keeps the short cards.
+    await page.goto('/');
+    await expect(page.locator('.service-card li, .service-card__guide')).toHaveCount(0);
+  });
+
+  test('a link to one group of services lands below the header and lights that row', SMOKE, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/services#build');
+    await expect(page.locator('.service-row[data-group="build"]')).toHaveClass(/is-lit/);
+    await expect
+      .poll(async () => {
+        const header = (await page.locator('.site-header').boundingBox())!;
+        const word = (await page.locator('#build .service-row__word').boundingBox())!;
+        return word.y >= header.y + header.height && word.y < 800;
+      })
+      .toBe(true);
+  });
+
+  test('the government page lists every code, and the homepage keeps the short list', async ({ page }) => {
+    await page.goto('/government');
+    const codes = page.locator('.gov-codes');
+    for (const line of [...GOV_CODES.flatMap((code) => code.lines), ...NIGP_CODES]) await expect(codes).toContainText(line);
+    await page.goto('/');
+    for (const line of GOV_CODES.flatMap((code) => code.lines)) await expect(codes).toContainText(line);
+    await expect(codes).not.toContainText('NIGP');
+  });
+
+  test('the contact page offers a call, email, the portfolio form and government inquiries', SMOKE, async ({ page }) => {
+    await page.goto('/contact');
+    const links = page.locator('.contact-card a');
+    expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual([
+      BOOKING_URL,
+      'mailto:hello@hivecrestsystems.com',
+      '/#work',
+      'mailto:hello@hivecrestsystems.com?subject=Hivecrest%20Systems%20Government%20Inquiry',
+    ]);
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const link of await links.all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.height, `at ${width}px`).toBeGreaterThanOrEqual(44);
+        expect(box.x + box.width, `at ${width}px`).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
+  test('the homepage links to the main pages and three published guides', SMOKE, async ({ page }) => {
+    await page.goto('/');
+    for (const path of ['/about', '/services', '/government', '/guides']) {
+      await expect(page.locator(`#main a[href="${path}"]`), path).toHaveCount(1);
+    }
+    const guides = await page.locator('.home-guides__list a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    expect(guides).toHaveLength(3);
+    for (const href of guides) expect(PAGES.map((p) => p.path as string)).toContain(href);
+  });
+});
+
 test.describe('booking a call', () => {
   test('every booking button goes to the booking page', SMOKE, async ({ page }) => {
     // Each page's booking buttons: the header, then the hero and the floating button on
-    // the homepage, then the contact block.
-    for (const [path, count] of [['/', 4], ['/guides', 2], ['/guides/small-business-website-cost', 2]] as const) {
+    // the homepage, then the contact block (or the first card on the contact page).
+    for (const [path, count] of [
+      ['/', 4],
+      ['/about', 2],
+      ['/services', 2],
+      ['/government', 2],
+      ['/contact', 2],
+      ['/guides', 2],
+      ['/guides/small-business-website-cost', 2],
+    ] as const) {
       await page.goto(path);
       const links = page.locator('a').filter({ hasText: /^\s*Book a/ });
       await expect(links, path).toHaveCount(count);
@@ -607,7 +733,7 @@ test.describe('booking a call', () => {
   });
 
   test('the contact block offers booking and email side by side, at every width', SMOKE, async ({ page }) => {
-    for (const path of ['/', '/guides']) {
+    for (const path of ['/', '/about', '/guides']) {
       await page.goto(path);
       const contact = page.locator('#contact');
       await expect(contact.getByRole('link', { name: 'Book a call' })).toHaveAttribute('href', BOOKING_URL);
@@ -851,7 +977,12 @@ test.describe('search engines', () => {
     await page.goto('/');
     const graph = (await structuredData(page))['@graph'];
     expect(graph.map((n) => n['@type'])).toEqual(['Organization', 'ProfessionalService', 'WebSite']);
-    const business = graph[1];
+    const [organization, business, website] = graph;
+
+    // One business name everywhere. The LLC name is only the legal name.
+    expect(graph.map((n) => n.name)).toEqual(Array(3).fill('Hivecrest Systems'));
+    expect(organization.legalName).toBe('Hivecrest Systems LLC');
+    expect(website.alternateName).toBe('hivecrestsystems.com');
 
     // The services offered match the service cards on the page.
     const cards = await page.locator('.service-card .item-title').allTextContents();
@@ -865,6 +996,31 @@ test.describe('search engines', () => {
     // Contact details match the page; no street address is published.
     expect(business.email).toBe('hello@hivecrestsystems.com');
     expect(business.address).toEqual({ '@type': 'PostalAddress', addressRegion: 'MD', addressCountry: 'US' });
+  });
+
+  test('each main page is marked up with its own name and place under the homepage', async ({ page }) => {
+    for (const [path, type, name] of [
+      ['/about', 'AboutPage', 'About'],
+      ['/services', 'CollectionPage', 'Services'],
+      ['/government', 'WebPage', 'Government'],
+      ['/contact', 'ContactPage', 'Contact'],
+    ]) {
+      await page.goto(path);
+      const [data, breadcrumbs] = (await structuredData(page))['@graph'];
+      expect(data['@type']).toBe(type);
+      expect(data.url).toBe(`${SITE}${path}`);
+      expect(data.name).toBe(await page.title());
+      expect(data.description).toBe(await page.locator('meta[name="description"]').getAttribute('content'));
+      expect(breadcrumbs.itemListElement.map((i: any) => i.name)).toEqual(['Home', name]);
+    }
+  });
+
+  test('no page tells search engines to stay away', async ({ page }) => {
+    test.slow(); // visits every page
+    for (const p of PAGES) {
+      await page.goto(p.path);
+      await expect(page.locator('meta[name="robots"]'), p.path).toHaveCount(0);
+    }
   });
 
   test('each guide is marked up as an article that matches its page', async ({ page }) => {
@@ -892,14 +1048,22 @@ test.describe('search engines', () => {
 
   // One test per page: checking every page in one test is too slow in Safari.
   for (const p of PAGES) {
-    test(`the ${p.slug} footer says where we work and links to the guides`, async ({ page }) => {
+    test(`the ${p.slug} footer says where we work and links to the main pages`, async ({ page }) => {
       await page.goto(p.path);
       const footer = page.locator('.footer-bar');
       await expect(footer).toContainText('© 2026 Hivecrest Systems LLC · Maryland, USA');
       await expect(footer).toContainText(
         'Based in Maryland, we work with clients across the Mid-Atlantic and remotely nationwide.',
       );
-      await expect(footer.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '/guides');
+      expect(await footer.locator('.legal-nav a').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([
+        '/about',
+        '/services',
+        '/government',
+        '/contact',
+        '/guides',
+        '/privacy',
+        '/accessibility',
+      ]);
     });
   }
 });

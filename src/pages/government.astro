@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+import { GOV_CODES, NIGP_CODES } from '../data/government';
+import { SERVICES } from '../data/services';
+import { pageStructuredData } from '../data/seo';
+
+const TITLE = 'Government IT and software | Hivecrest Systems';
+const DESCRIPTION = 'Hivecrest Systems provides software development and IT services to public agencies and prime contractors. See our capabilities and codes.';
+const MAIL = 'mailto:hello@hivecrestsystems.com?subject=Hivecrest%20Systems%20Government%20Inquiry';
+---
+<BaseLayout title={TITLE} description={DESCRIPTION} path="/government">
+<script type="application/ld+json" slot="head" set:html={JSON.stringify(pageStructuredData('WebPage', 'Government', '/government', TITLE, DESCRIPTION))} />
+<SiteHeader current="government" />
+
+<main>
+<PageIntro eyebrow="PUBLIC SECTOR" title="Government IT and software" meta="Software development and IT services for agencies and prime contractors." />
+
+<section class="container about page-section">
+<div class="about__head">
+<h2 class="section-title">Ready for government work</h2>
+</div>
+<div class="about__body">
+<p>Hivecrest Systems is a Maryland company that provides software development and IT services to agencies and prime contractors. Teaming inquiries are welcome.</p>
+<div class="button-row">
+<a href={MAIL} class="btn btn--md btn--honey">Email us about a requirement</a>
+<a href="#contact" class="btn btn--md btn--outline">Capability statement [PDF coming soon]</a>
+</div>
+</div>
+</section>
+
+<section class="section-sand">
+<div class="container page-section">
+<h2 class="section-title">Core capabilities</h2>
+<ul class="capability-list">
+{SERVICES.map((service) => (
+<li><h3 class="item-title">{service.title}</h3><p>{service.text}</p></li>
+))}
+</ul>
+<p><a href="/services" class="text-link">See what each service can include</a></p>
+</div>
+</section>
+
+<section class="container page-section">
+<h2 class="section-title">Codes</h2>
+<dl class="gov-codes code-list">
+{GOV_CODES.map((c) => (
+<div class="gov-codes__item"><dt>{c.label}</dt><dd>{c.lines.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</dd></div>
+))}
+<div class="gov-codes__item"><dt>NIGP</dt><dd>{NIGP_CODES.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</dd></div>
+</dl>
+</section>
+
+<section class="section-sand">
+<div class="container page-section">
+<h2 class="section-title">Work with us</h2>
+<div class="two-up">
+<div><h3 class="item-title">Agencies</h3><p>Email us the requirement, your timeline and how you plan to buy.</p></div>
+<div><h3 class="item-title">Prime contractors</h3><p>Email us the scope, the NAICS code and the role you need to fill.</p></div>
+</div>
+<p><a href="/guides/how-government-buys-it-services" class="text-link">Read our guide to how agencies and prime contractors buy from small IT firms</a></p>
+</div>
+</section>
+</main>
+
+<ContactFooter current="government" />
+</BaseLayout>

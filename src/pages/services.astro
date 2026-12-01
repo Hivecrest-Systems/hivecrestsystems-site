@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PageIntro from '../components/PageIntro.astro';
+import ServiceRows from '../components/ServiceRows.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+import { pageStructuredData } from '../data/seo';
+
+const TITLE = 'IT and software services in Maryland | Hivecrest Systems';
+const DESCRIPTION = 'IT consulting, websites, Shopify stores, apps, AI automation and support plans from Hivecrest Systems, for businesses and public agencies.';
+---
+<BaseLayout title={TITLE} description={DESCRIPTION} path="/services">
+<script type="application/ld+json" slot="head" set:html={JSON.stringify(pageStructuredData('CollectionPage', 'Services', '/services', TITLE, DESCRIPTION))} />
+<SiteHeader current="services" />
+
+<main>
+<PageIntro eyebrow="SERVICES" title="IT and software services" meta="Hivecrest Systems plans, builds and supports technology for businesses and public agencies." />
+<div class="service-page">
+<ServiceRows detailed />
+</div>
+</main>
+
+<ContactFooter current="services" />
+</BaseLayout>

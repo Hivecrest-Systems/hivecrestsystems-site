@@ -9,6 +9,10 @@ export interface Service {
   title: string;
   text: string;
   tags: string;
+  /** What the service can include, for the services page. */
+  includes: string[];
+  /** The guide that goes with it, if there is one. */
+  guide?: string;
 }
 
 export interface ServiceGroup {
@@ -29,6 +33,8 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
         title: 'Cloud & IT consulting',
         text: 'Cloud setup, migrations and practical technical guidance for growing teams.',
         tags: 'AWS · Azure · Microsoft 365 · Google Workspace',
+        includes: ['Cloud setup on AWS or Azure', 'Moves to Microsoft 365 or Google Workspace', 'Practical technical guidance for your team'],
+        guide: 'google-workspace-vs-microsoft-365',
       },
     ],
   },
@@ -42,24 +48,32 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
         title: 'Websites & web apps',
         text: 'Fast, accessible websites and web applications that are easy to find and easy to update.',
         tags: 'Redesigns · Accessibility · SEO',
+        includes: ['New websites and redesigns', 'Web applications', 'Accessibility and search (SEO)'],
+        guide: 'small-business-website-cost',
       },
       {
         icon: 'bag',
         title: 'E-commerce & Shopify',
         text: 'Shopify stores, theme customization and custom Shopify apps that make selling simpler.',
         tags: 'Store builds · Custom apps · Integrations',
+        includes: ['Shopify store builds', 'Theme customization', 'Custom apps and integrations'],
+        guide: 'shopify-store-cost',
       },
       {
         icon: 'phone',
         title: 'Mobile & custom software',
         text: 'iOS and Android apps from one codebase, plus internal tools and dashboards for your team.',
         tags: 'React Native · Internal tools · APIs',
+        includes: ['iOS and Android apps from one codebase', 'Internal tools and dashboards', 'APIs that connect your systems'],
+        guide: 'app-development-cost',
       },
       {
         icon: 'workflow',
         title: 'AI & automation',
         text: 'Assistants and automated workflows that answer questions, book appointments and follow up for you.',
         tags: 'Chat assistants · Workflows · Integrations',
+        includes: ['Assistants that answer questions', 'Appointment booking and follow-up', 'Workflows that connect your tools'],
+        guide: 'ai-automation-small-business',
       },
     ],
   },
@@ -73,6 +87,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
         title: 'Care & support plans',
         text: 'Hosting, updates, monitoring and fixes on a predictable monthly plan.',
         tags: 'Hosting · Monitoring · Maintenance',
+        includes: ['Hosting and monitoring', 'Updates and fixes', 'A predictable monthly plan'],
       },
     ],
   },

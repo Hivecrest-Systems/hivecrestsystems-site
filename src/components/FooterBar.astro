@@ -6,7 +6,7 @@ interface Props {
   /** "ruled" sits under the contact block; "compact" is a footer on its own. */
   variant: 'ruled' | 'compact';
   /** Which footer link's page is open, if any. */
-  current?: 'guides' | 'privacy' | 'accessibility';
+  current?: 'about' | 'services' | 'government' | 'contact' | 'guides' | 'privacy' | 'accessibility';
 }
 const { variant, current } = Astro.props;
 const here = (page: Props['current']) => (current === page ? 'page' : undefined);
@@ -20,6 +20,10 @@ const here = (page: Props['current']) => (current === page ? 'page' : undefined)
 </div>
 </div>
 <nav aria-label="Footer" class="legal-nav">
+<a href="/about" aria-current={here('about')}>About</a>
+<a href="/services" aria-current={here('services')}>Services</a>
+<a href="/government" aria-current={here('government')}>Government</a>
+<a href="/contact" aria-current={here('contact')}>Contact</a>
 <a href="/guides" aria-current={here('guides')}>Guides</a>
 <a href="/privacy" aria-current={here('privacy')}>Privacy</a>
 <a href="/accessibility" aria-current={here('accessibility')}>Accessibility</a>

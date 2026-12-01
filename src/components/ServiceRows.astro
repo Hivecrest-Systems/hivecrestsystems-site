@@ -4,6 +4,22 @@
 // the honeycomb. The styles are in site.css, and the script below lights the rows.
 import ServiceCell from './ServiceCell.astro';
 import { SERVICE_GROUPS, SERVICES } from '../data/services';
+import { publishedGuides, guidePath } from '../data/guides';
+
+interface Props {
+  /** Services page: adds what each service can include and its guide, one heading level up. */
+  detailed?: boolean;
+}
+const { detailed = false } = Astro.props;
+const Word = detailed ? 'h2' : 'h3';
+const Title = detailed ? 'h3' : 'h4';
+const guides = detailed ? await publishedGuides() : [];
+const findGuide = (id: string) => {
+  const guide = guides.find((entry) => entry.id === id);
+  if (!guide) throw new Error(`A service links to a guide that isn't published: ${id}`);
+  return guide;
+};
+const anchor = (title: string) => title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-');
 
 // Where each service's cell sits in the honeycomb, in the order of SERVICES: Plan on top,
 // Build's four in the middle, Support at the bottom.
@@ -12,6 +28,11 @@ const HEXAGON = '50,6 88,28 88,72 50,94 12,72 12,28';
 
 const groups = SERVICE_GROUPS.map((group) => ({
   ...group,
+  cards: group.services.map((service) => ({
+    ...service,
+    id: detailed ? anchor(service.title) : undefined,
+    guide: detailed && service.guide ? findGuide(service.guide) : undefined,
+  })),
   cells: SERVICES.map((service, i) => ({
     icon: service.icon,
     transform: `translate(${CELLS[i][0] - 50} ${CELLS[i][1] - 50})`,
@@ -23,11 +44,11 @@ const groups = SERVICE_GROUPS.map((group) => ({
 <svg class="service-cell-defs" width="0" height="0" aria-hidden="true"><clipPath id="service-cell-clip"><polygon points={HEXAGON}></polygon></clipPath></svg>
 <div class="service-rows">
 {groups.map((group) => (
-<div class="service-row" data-group={group.id}>
+<div class="service-row" data-group={group.id} id={detailed ? group.id : undefined}>
 <div class="container service-row__inner">
 <div class="service-row__lead">
 <div class="service-row__text">
-<h3 class="service-row__word">{group.word}</h3>
+<Word class="service-row__word">{group.word}</Word>
 <p class="service-row__summary">{group.summary}</p>
 </div>
 <svg class="service-comb" viewBox="-82 -48 204 304" aria-hidden="true">
@@ -39,12 +60,18 @@ const groups = SERVICE_GROUPS.map((group) => ({
 </svg>
 </div>
 <div class:list={['service-row__cards', group.services.length > 1 && 'service-row__cards--many']}>
-{group.services.map((service) => (
-<article class="service-card">
+{group.cards.map((service) => (
+<article class="service-card" id={service.id}>
 <svg class="service-card__icon" viewBox="8 2 84 96" width="56" height="64" aria-hidden="true"><ServiceCell icon={service.icon} /></svg>
-<h4 class="item-title">{service.title}</h4>
+<Title class="item-title">{service.title}</Title>
 <p class="service-card__text">{service.text}</p>
+{detailed && (
+<ul class="service-card__list">{service.includes.map((item) => <li>{item}</li>)}</ul>
+)}
 <p class="service-card__tags">{service.tags}</p>
+{service.guide && (
+<p class="service-card__guide"><span>Guide:</span> <a href={guidePath(service.guide)}>{service.guide.data.title}</a></p>
+)}
 </article>
 ))}
 </div>
