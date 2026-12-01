@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PageIntro from '../components/PageIntro.astro';
+import FooterBar from '../components/FooterBar.astro';
+import { BOOKING_URL } from '../data/booking';
+import { pageStructuredData } from '../data/seo';
+
+const TITLE = 'Contact Hivecrest Systems | Book a call or email us';
+const DESCRIPTION = 'Book a free 30-minute call with Hivecrest Systems, email us about your project, or ask for examples of work like yours.';
+const options = [
+  { title: 'Book a call', text: 'Choose a time for a free 30-minute video call.', href: BOOKING_URL, label: 'Book a call', main: true },
+  { title: 'Email us', text: "Tell us what you're planning, or what isn't working.", href: 'mailto:hello@hivecrestsystems.com', label: 'hello@hivecrestsystems.com' },
+  { title: 'See work like yours', text: "Request examples that match the project you're planning.", href: '/#work', label: 'Request our portfolio' },
+  { title: 'Government and teaming', text: 'Ask about a requirement or a teaming opportunity.', href: 'mailto:hello@hivecrestsystems.com?subject=Hivecrest%20Systems%20Government%20Inquiry', label: 'Email about government work' },
+];
+---
+<BaseLayout title={TITLE} description={DESCRIPTION} path="/contact">
+<script type="application/ld+json" slot="head" set:html={JSON.stringify(pageStructuredData('ContactPage', 'Contact', '/contact', TITLE, DESCRIPTION))} />
+<SiteHeader current="contact" />
+
+<main>
+<PageIntro eyebrow="CONTACT" title="Contact Hivecrest Systems" meta="Book a free 30-minute call, or email us about your project." />
+
+<section class="container page-section" aria-label="Ways to contact us">
+<ul class="contact-grid">
+{options.map((option) => (
+<li class="contact-card">
+<h2 class="item-title">{option.title}</h2>
+<p>{option.text}</p>
+<a href={option.href} class:list={['btn', 'btn--md', option.main ? 'btn--honey' : 'btn--outline']}>{option.label}</a>
+</li>
+))}
+</ul>
+</section>
+
+<section class="section-sand">
+<div class="container page-section two-up">
+<div>
+<h2 class="card-title">What to tell us</h2>
+<ul class="plain-list">
+<li>What you're planning, or what isn't working</li>
+<li>Who will use it</li>
+<li>Any deadline you're working toward</li>
+<li>A link to your current website or system, if you have one</li>
+</ul>
+<p>Please don't email passwords or other sensitive information.</p>
+</div>
+<div>
+<h2 class="card-title">Where we work</h2>
+<p>We're based in Maryland. We work with clients across the Mid-Atlantic and remotely nationwide.</p>
+<p>Having trouble using the site? See our <a href="/accessibility">accessibility statement</a>.</p>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="site-footer site-footer--compact">
+<FooterBar variant="compact" current="contact" />
+</footer>
+</BaseLayout>

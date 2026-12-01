@@ -6,6 +6,10 @@ export async function GET() {
   const guides = await publishedGuides();
   const pages: { path: string; lastmod?: Date }[] = [
     { path: '/' },
+    { path: '/about' },
+    { path: '/services' },
+    { path: '/government' },
+    { path: '/contact' },
     { path: '/guides', lastmod: guides[0]?.data.updated ?? guides[0]?.data.published },
     ...guides.map((guide) => ({ path: guidePath(guide), lastmod: guide.data.updated ?? guide.data.published })),
     { path: '/privacy' },
