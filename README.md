@@ -78,6 +78,8 @@ The site is served by two Cloudflare Workers. Each serves the static files, plus
 | `hivecrest-site` | `main` | `npx wrangler deploy --env=""` | hivecrestsystems.com |
 | `hivecrest-site-dev` | `dev` | `npx wrangler deploy --env dev` | dev.hivecrestsystems.com |
 
+- **GitHub connection:** this repository is in the Hivecrest-Systems organization, where the Cloudflare Workers and Pages GitHub app is installed.
+  - **Reconnecting a Worker:** Cloudflare fills in the `main` branch and `npx wrangler deploy`. Before you click Connect, set the branch and deploy command from the table above. On `hivecrest-site-dev`, also set the preview command below. Its default deploy command would update hivecrestsystems.com.
 - **Pull request previews:** pull request branches build a preview on `hivecrest-site-dev` with `npx wrangler preview --env dev`. Cloudflare posts the preview link on the pull request.
 - **Access:** dev.hivecrestsystems.com and the preview links sit behind Cloudflare Access, through the `hivecrestsystems.cloudflareaccess.com` sign-in page.
   - **Signing in:** enter an approved email address, then the one-time code Cloudflare sends to it.
